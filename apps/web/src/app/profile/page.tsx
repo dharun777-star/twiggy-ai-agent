@@ -89,11 +89,16 @@ export default function ProfilePage() {
     }
   }
 
+  const mcpEndpoint =
+    typeof window !== 'undefined'
+      ? `${window.location.origin}/mcp`
+      : 'http://localhost:3000/mcp';
+
   const mcpSnippet = JSON.stringify(
     {
       mcpServers: {
         'twiggy-genie': {
-          url: 'http://localhost:4001/mcp',
+          url: mcpEndpoint,
           headers: {
             Authorization: `Bearer ${token ?? '<YOUR_TOKEN>'}`,
           },
