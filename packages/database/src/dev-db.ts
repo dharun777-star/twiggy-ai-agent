@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import EmbeddedPostgres from 'embedded-postgres';
@@ -23,7 +24,9 @@ async function startDevPostgres() {
     },
   });
 
-  await pg.initialise();
+  if (!fs.existsSync(path.join(DATA_DIR, 'PG_VERSION'))) {
+    await pg.initialise();
+  }
   await pg.start();
 
   const client = pg.getPgClient('postgres');
