@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Builds
+dist/
+.next/
+out/
+build/
+
+# Environment
+.env
+.env*.local
+
+# Local dev postgres data
+.pgdata/
+*.log
+
+# Evaluation artifacts (keep sample/latest summary if tracked, ignore raw temp)
+evaluations/results/*.tmp.json
