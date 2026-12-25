@@ -10,6 +10,7 @@ import {
   ChevronDown,
   ChevronRight,
   Compass,
+  KeyRound,
   Loader2,
   MessageSquarePlus,
   Package,
@@ -21,7 +22,9 @@ import {
   UtensilsCrossed,
 } from 'lucide-react';
 import { API_BASE_URL, api } from '@/lib/api';
+import { getStoredLlmConfig, type StoredLlmConfig } from '@/lib/ai-key';
 import { useAuth } from '@/lib/auth-context';
+import { AiKeyCard } from '@/components/AiKeyCard';
 import { CartPanel } from '@/components/CartPanel';
 import type {
   CartData,
@@ -56,6 +59,9 @@ export default function GenieDashboardPage() {
   const [latestPreview, setLatestPreview] = useState<OrderPreviewData | null>(null);
   const [chatError, setChatError] = useState<string | null>(null);
   const [expandedTraceId, setExpandedTraceId] = useState<string | null>(null);
+  const [serverAiConfigured, setServerAiConfigured] = useState(true);
+  const [storedLlmConfig, setStoredLlmConfig] = useState<StoredLlmConfig | null>(null);
+  const [showKeyPanel, setShowKeyPanel] = useState(false);
 
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
@@ -68,6 +74,18 @@ export default function GenieDashboardPage() {
       // ignore
     }
   }, [token]);
+
+  useEffect(() => {
+    setStoredLlmConfig(getStoredLlmConfig());
+    fetch(`${API_BASE_URL}/api/agent/status`)
+      .then((r) => r.json())
+      .then((d) => {
+        if (typeof d?.serverConfigured === 'boolean') {
+          setServerAiConfigured(d.serverConfigured);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (!loading && !token) {
@@ -142,11 +160,19 @@ export default function GenieDashboardPage() {
     let resolvedConvId = activeConversationId;
 
     try {
+      const llm = getStoredLlmConfig();
       const res = await fetch(`${API_BASE_URL}/api/chat/stream`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
+          ...(llm
+            ? {
+                'X-LLM-Api-Key': llm.apiKey,
+                'X-LLM-Provider': llm.provider,
+                'X-LLM-Model': llm.model,
+              }
+            : {}),
         },
         body: JSON.stringify({
           message: prompt,
@@ -388,10 +414,46 @@ export default function GenieDashboardPage() {
               </p>
             </div>
           </div>
-          <span className="hidden items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-700 sm:inline-flex">
-            <ShieldCheck className="h-3.5 w-3.5" />8 MCP Tools Active
-          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setShowKeyPanel((v) => !v)}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition ${
+                storedLlmConfig || serverAiConfigured
+                  ? 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                  : 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100'
+              }`}
+            >
+              <KeyRound className="h-3.5 w-3.5 text-orange-600" />
+              <span>
+                {storedLlmConfig
+                  ? 'Custom AI Key'
+                  : serverAiConfigured
+                    ? 'AI Key'
+                    : 'Add API Key'}
+              </span>
+            </button>
+            <span className="hidden items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-700 sm:inline-flex">
+              <ShieldCheck className="h-3.5 w-3.5" />8 MCP Tools Active
+            </span>
+          </div>
         </div>
+
+        {(showKeyPanel || (!serverAiConfigured && !storedLlmConfig)) && (
+          <div className="border-b border-orange-100 bg-orange-50/40 px-4 py-3 sm:px-8">
+            <div className="mx-auto max-w-3xl">
+              <AiKeyCard
+                compact
+                serverConfigured={serverAiConfigured}
+                onSaved={(cfg) => {
+                  setStoredLlmConfig(cfg);
+                  setChatError(null);
+                  if (cfg) setShowKeyPanel(false);
+                }}
+              />
+            </div>
+          </div>
+        )}
 
         <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-6 sm:px-8">
           {messages.length === 0 && !streaming ? (

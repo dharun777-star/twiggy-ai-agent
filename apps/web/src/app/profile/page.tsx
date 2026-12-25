@@ -11,6 +11,7 @@ import {
   Terminal,
 } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
+import { AiKeyCard } from '@/components/AiKeyCard';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
 import type { DietValue } from '@/lib/types';
@@ -258,6 +259,9 @@ export default function ProfilePage() {
             </button>
           </form>
         </section>
+
+        {/* AI Provider Key Config */}
+        <AiKeyCard />
 
         {/* External MCP Config */}
         <section

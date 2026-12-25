@@ -298,10 +298,27 @@ export class OpenAICompatibleLLMProvider implements LLMProvider {
   }
 }
 
-export function createConfiguredLLMProvider(): LLMProvider {
-  const provider = (process.env.LLM_PROVIDER ?? 'gemini').toLowerCase();
+export interface LLMProviderOverrides {
+  provider?: string;
+  apiKey?: string;
+  model?: string;
+  baseUrl?: string;
+}
+
+export function createConfiguredLLMProvider(
+  overrides?: LLMProviderOverrides,
+): LLMProvider {
+  const provider = (
+    overrides?.provider ??
+    process.env.LLM_PROVIDER ??
+    'gemini'
+  ).toLowerCase();
   if (provider === 'openai' || provider === 'openai-compatible') {
-    return new OpenAICompatibleLLMProvider();
+    return new OpenAICompatibleLLMProvider({
+      apiKey: overrides?.apiKey,
+      baseUrl: overrides?.baseUrl,
+      model: overrides?.model,
+    });
   }
-  return new GeminiLLMProvider();
+  return new GeminiLLMProvider(overrides?.apiKey, overrides?.model);
 }

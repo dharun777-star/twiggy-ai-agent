@@ -3,9 +3,37 @@ import { z } from 'zod';
 import { prisma } from '@twiggy/database';
 import { CommerceError, extractBearerToken } from '@twiggy/shared';
 import { AuthenticatedRequest, requireAuth } from '../middleware/auth.js';
+import { createConfiguredLLMProvider } from './llm-provider.js';
 import { runGenieTurn } from './genie-agent.js';
 
 export const chatRouter = Router();
+
+function getLlmOverrides(req: AuthenticatedRequest) {
+  const apiKeyHeader = req.headers['x-llm-api-key'];
+  const providerHeader = req.headers['x-llm-provider'];
+  const modelHeader = req.headers['x-llm-model'];
+  const apiKey = typeof apiKeyHeader === 'string' && apiKeyHeader.trim() ? apiKeyHeader.trim() : undefined;
+  const provider = typeof providerHeader === 'string' && providerHeader.trim() ? providerHeader.trim() : undefined;
+  const model = typeof modelHeader === 'string' && modelHeader.trim() ? modelHeader.trim() : undefined;
+  if (!apiKey && !provider && !model) return undefined;
+  return { apiKey, provider, model };
+}
+
+chatRouter.get('/agent/status', (_req, res) => {
+  const provider = (process.env.LLM_PROVIDER ?? 'gemini').toLowerCase();
+  const serverConfigured =
+    provider === 'openai' || provider === 'openai-compatible'
+      ? Boolean(process.env.OPENAI_API_KEY?.trim())
+      : Boolean(process.env.GEMINI_API_KEY?.trim());
+  res.json({
+    serverConfigured,
+    defaultProvider: provider,
+    defaultModel:
+      provider === 'openai' || provider === 'openai-compatible'
+        ? process.env.OPENAI_MODEL ?? 'gpt-4o-mini'
+        : process.env.GEMINI_MODEL ?? 'gemini-2.5-flash',
+  });
+});
 
 const ChatRequestSchema = z.object({
   message: z.string().min(1).max(2000),
@@ -90,11 +118,14 @@ chatRouter.post('/chat', requireAuth, async (req: AuthenticatedRequest, res, nex
   try {
     const input = ChatRequestSchema.parse(req.body);
     const bearerToken = extractBearerToken(req.headers.authorization) ?? undefined;
+    const overrides = getLlmOverrides(req);
+    const llmProvider = overrides ? createConfiguredLLMProvider(overrides) : undefined;
     const result = await runGenieTurn({
       userId: req.authUser!.userId,
       message: input.message,
       conversationId: input.conversationId,
       bearerToken,
+      llmProvider,
     });
     res.json(result);
   } catch (err) {
@@ -128,11 +159,14 @@ chatRouter.post('/chat/stream', requireAuth, async (req: AuthenticatedRequest, r
 
   try {
     const bearerToken = extractBearerToken(req.headers.authorization) ?? undefined;
+    const overrides = getLlmOverrides(req);
+    const llmProvider = overrides ? createConfiguredLLMProvider(overrides) : undefined;
     await runGenieTurn({
       userId: req.authUser!.userId,
       message: input.message,
       conversationId: input.conversationId,
       bearerToken,
+      llmProvider,
       onEvent: (event) => {
         writeEvent(event.type, event);
       },

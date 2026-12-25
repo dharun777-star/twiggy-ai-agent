@@ -20,6 +20,13 @@ export function createApiApp() {
     cors({
       origin: process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(',') : '*',
       credentials: true,
+      allowedHeaders: [
+        'Content-Type',
+        'Authorization',
+        'X-LLM-Api-Key',
+        'X-LLM-Provider',
+        'X-LLM-Model',
+      ],
     }),
   );
   app.use(express.json({ limit: '1mb' }));
