@@ -12,6 +12,7 @@
     "migrate:dev": "prisma migrate dev",
     "db:push": "prisma db push",
     "seed": "tsx src/seed.ts",
+    "seed:prod": "node dist/seed.js",
     "db:start": "tsx src/dev-db.ts"
   },
   "dependencies": {
