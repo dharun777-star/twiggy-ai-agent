@@ -7,6 +7,7 @@
     "apps/*"
   ],
   "scripts": {
+    "postinstall": "npm --workspace=@twiggy/database run generate",
     "db:start": "npm --workspace=@twiggy/database run db:start",
     "db:generate": "npm --workspace=@twiggy/database run generate",
     "db:migrate": "npm --workspace=@twiggy/database run migrate",
@@ -14,6 +15,12 @@
     "dev:api": "npm --workspace=@twiggy/api run dev",
     "dev:mcp": "npm --workspace=@twiggy/mcp-server run dev",
     "dev:web": "npm --workspace=@twiggy/web run dev",
+    "build:api": "npm run build --workspace=@twiggy/database && npm run build --workspace=@twiggy/shared && npm run build --workspace=@twiggy/mcp-server && npm run build --workspace=@twiggy/api",
+    "start:api": "npm --workspace=@twiggy/api run start",
+    "build:mcp": "npm run build --workspace=@twiggy/database && npm run build --workspace=@twiggy/shared && npm run build --workspace=@twiggy/mcp-server",
+    "start:mcp": "npm --workspace=@twiggy/mcp-server run start",
+    "build:web": "npm --workspace=@twiggy/web run build",
+    "start:web": "npm --workspace=@twiggy/web run start",
     "build": "npm run build --workspace=@twiggy/database && npm run build --workspace=@twiggy/shared && npm run build --workspace=@twiggy/mcp-server && npm run build --workspace=@twiggy/api && npm run build --workspace=@twiggy/web",
     "test": "npm test --workspace=@twiggy/api && npm test --workspace=@twiggy/mcp-server",
     "eval": "npm --workspace=@twiggy/api run eval"

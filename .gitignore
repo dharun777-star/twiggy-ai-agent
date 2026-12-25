@@ -8,6 +8,8 @@ dist/
 .next/
 out/
 build/
+*.tsbuildinfo
+*.lnk
 
 # Environment
 .env

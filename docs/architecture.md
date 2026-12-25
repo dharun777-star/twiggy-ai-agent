@@ -41,6 +41,16 @@ All commerce operations, safety checks, ETA calculations, cart mutations, and tr
 
 ## Deployment
 
-- **Frontend (`apps/web`)**: Deploy to **Vercel** with Root Directory `apps/web` and `NEXT_PUBLIC_API_URL` pointing to the Railway API URL.
-- **Backend (`apps/api`) & MCP Server (`apps/mcp-server`)**: Deploy as two **Railway** services sharing `DATABASE_URL` and `JWT_SECRET`.
+- **Frontend (`apps/web`) on Vercel**:
+  - Root Directory: `apps/web`
+  - Build Command: `npm run build` (default)
+  - Environment Variable: `NEXT_PUBLIC_API_URL=https://<your-railway-api-domain>` (and optionally `INTERNAL_MCP_URL=https://<your-railway-mcp-domain>`)
+- **Backend API (`apps/api`) on Railway** (Root Directory: `/`):
+  - Build Command: `npm run build:api`
+  - Start Command: `npm run start:api`
+  - Environment Variables: `DATABASE_URL`, `JWT_SECRET`, `GEMINI_API_KEY`, `CORS_ORIGIN=https://<your-vercel-domain>`
+- **MCP Server (`apps/mcp-server`) on Railway** (Root Directory: `/`):
+  - Build Command: `npm run build:mcp`
+  - Start Command: `npm run start:mcp`
+  - Environment Variables: `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGIN=*`
 - **Database**: **Railway PostgreSQL** or **Neon** (`npx prisma migrate deploy --schema=packages/database/prisma/schema.prisma` + `npm run db:seed`).

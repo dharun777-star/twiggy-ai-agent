@@ -13,6 +13,7 @@ import { errorHandler } from './middleware/error-handler.js';
 
 export function createApiApp() {
   const app = express();
+  app.set('trust proxy', 1);
 
   app.use(helmet({ crossOriginResourcePolicy: false }));
   app.use(
